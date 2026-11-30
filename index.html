@@ -1,0 +1,3244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hex Frontier — Army Command</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    color: #e8eadb;
+    background: #101a20;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    padding: 14px 22px;
+    background: #17252c;
+    border-bottom: 1px solid #35464b;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+h1 {
+    font-size: 19px;
+    letter-spacing: 3px;
+    margin: 0;
+    color: #e5c97d;
+}
+
+small {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #94aaa9;
+}
+
+header .title {
+    display: grid;
+    gap: 4px;
+}
+
+.tools {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+button, select, input {
+    font: inherit;
+    color: #e8eadb;
+    background: #26383d;
+    border: 1px solid #506166;
+    border-radius: 5px;
+    padding: 7px 10px;
+}
+
+button { cursor: pointer; }
+button:hover { background: #3b5054; }
+button:focus-visible { outline: 2px solid #edcf79; }
+button:disabled { opacity: .4; cursor: default; }
+button[aria-pressed="true"] { border-color: #edcf79; }
+
+label {
+    font-size: 12px;
+    color: #b5c5c0;
+}
+
+main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+aside {
+    width: 300px;
+    flex-shrink: 0;
+    background: #17252c;
+    padding: 18px;
+    overflow: auto;
+    border-right: 1px solid #35464b;
+}
+
+h2 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #a8bbb7;
+    margin: 0 0 13px;
+}
+
+.stat {
+    font-size: 29px;
+    color: #edcf79;
+    margin-bottom: 3px;
+}
+
+.muted {
+    font-size: 12px;
+    color: #9db0ac;
+    line-height: 1.6;
+}
+
+.rule {
+    height: 1px;
+    background: #35464b;
+    margin: 20px 0;
+}
+
+.legend {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 9px;
+    font-size: 12px;
+    align-items: center;
+}
+
+.swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.viewport {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: #0c151c;
+    overflow: hidden;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+}
+
+#map:active { cursor: grabbing; }
+
+.badge {
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    background: #122128e8;
+    border: 1px solid #405457;
+    padding: 10px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    border-radius: 5px;
+}
+
+.bottom {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    pointer-events: none;
+    gap: 10px;
+}
+
+#notice {
+    background: #122128e8;
+    border: 1px solid #405457;
+    border-radius: 5px;
+    padding: 10px 14px;
+    max-width: 440px;
+    font-size: 12px;
+    color: #dae0cb;
+}
+
+.pad {
+    display: grid;
+    grid-template-columns: repeat(3, 36px);
+    gap: 4px;
+    pointer-events: auto;
+}
+
+.pad button {
+    padding: 8px 0;
+    font-size: 15px;
+}
+
+footer {
+    padding: 8px 20px;
+    font-size: 11px;
+    color: #9db0ac;
+    background: #17252c;
+    border-top: 1px solid #35464b;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.info {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#seed { width: 110px; }
+#inspect { min-height: 70px; }
+#siteInfo { white-space: pre-line; }
+
+kbd {
+    font-size: 11px;
+    background: #283c41;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.unit-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.unit-actions button { font-size: 12px; }
+
+#roster, #ownedSites {
+    display: grid;
+    gap: 6px;
+}
+
+.roster-unit, .site-button {
+    text-align: left;
+    font-size: 12px;
+    display: grid;
+    gap: 3px;
+}
+
+.roster-unit span, .site-button span {
+    color: #b7c6bd;
+    font-size: 11px;
+}
+
+.roster-unit.selected {
+    background: #3c4938;
+    border-color: #edcf79;
+}
+
+#armyToggle { display: none; }
+
+#endTurn {
+    border-color: #bcab68;
+    color: #f1d990;
+}
+
+@media (max-width: 800px) {
+    aside { display: none; }
+    main { position: relative; }
+
+    header {
+        padding: 10px 12px;
+        gap: 6px;
+    }
+
+    .tools { margin-left: 0; }
+    .tools label { display: none; }
+    h1 { font-size: 16px; }
+
+    header button, header select, header input {
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    #armyToggle { display: block; }
+
+    body.army-open aside {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 5;
+        width: min(300px, 84vw);
+        box-shadow: 8px 0 30px #0008;
+    }
+
+    .badge {
+        top: 10px;
+        left: 10px;
+        max-width: calc(100% - 20px);
+        font-size: 10px;
+    }
+
+    .bottom {
+        left: 10px;
+        bottom: 10px;
+        right: 10px;
+    }
+
+    footer { font-size: 10px; }
+
+    #notice {
+        max-width: 65%;
+        font-size: 11px;
+    }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.scenario-title-row,
+.context-heading,
+.context-dialog-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.context-heading {
+    margin-bottom: 13px;
+}
+
+.context-heading h2,
+.context-dialog-heading h2 {
+    margin: 0;
+}
+
+.context-button {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: bold;
+    color: #edcf79;
+    border-color: #bcab68;
+}
+
+#scenarioTitle {
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+#scenarioBoard {
+    overflow-wrap: anywhere;
+}
+
+#scenarioEvents, .briefing-timeline {
+    display: grid;
+    gap: 8px;
+}
+
+#contextText .briefing-timeline {
+    white-space: normal;
+}
+
+.timeline-entry {
+    padding: 9px;
+    border: 1px solid #35464b;
+    border-radius: 5px;
+    background: #122128;
+}
+
+.timeline-entry-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.timeline-entry strong {
+    font-size: 12px;
+}
+
+.timeline-entry .muted {
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+#contextDialog {
+    width: min(640px, calc(100vw - 32px));
+    max-height: 80dvh;
+    overflow: auto;
+    padding: 22px;
+    color: #e8eadb;
+    background: #17252c;
+    border: 1px solid #bcab68;
+    border-radius: 8px;
+}
+
+#contextDialog::backdrop {
+    background: #000a;
+}
+
+.context-dialog-heading {
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+#contextTitle {
+    font-size: 16px;
+    letter-spacing: 0;
+    line-height: 1.5;
+}
+
+#contextText h3 {
+    margin: 18px 0 2px;
+    color: #edcf79;
+    font-size: 14px;
+}
+
+#contextText p {
+    margin: 0 0 8px;
+}
+
+#contextText details {
+    margin-top: 14px;
+}
+
+#contextText .timeline-entry p {
+    margin: 6px 0 0;
+}
+
+#contextText .timeline-entry details {
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+#contextText {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+header { row-gap: 8px; }
+.turn-bar {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 10px;
+    border: 1px solid #415c60;
+    background: #1c3239;
+    border-radius: 6px;
+}
+.turn-bar strong { color: #f0d69a; }
+.turn-bar button { flex-shrink: 0; }
+.unit-card { display: flex; align-items: center; gap: 8px; }
+#unitPortrait { width: 56px; height: 56px; flex: 0 0 auto; image-rendering: pixelated; }
+#actionHints { line-height: 1.4; }
+#setupControls { position: relative; }
+.tools .setup-options label { display: block; }
+#setupControls summary { cursor: pointer; padding: 5px; color: #e5cd92; }
+.setup-options {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    width: min(245px, 76vw);
+    display: grid;
+    gap: 5px;
+    padding: 12px;
+    border: 1px solid #415c60;
+    border-radius: 6px;
+    background: #17262d;
+}
+#mapPreview {
+    position: absolute;
+    z-index: 2;
+    top: 46px;
+    left: 12px;
+    right: 12px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    padding: 6px 10px;
+    border: 1px solid #79949a;
+    border-radius: 5px;
+    background: #14232b;
+    color: #f4ead1;
+    pointer-events: none;
+}
+#handoffDialog {
+    width: min(440px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid #a49160;
+    border-radius: 8px;
+    background: #182b33;
+    color: #eee4cc;
+}
+#handoffDialog::backdrop { background: #111c22; }
+body.handoff-pending header, body.handoff-pending main, body.handoff-pending footer {
+    visibility: hidden;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+	<div class="title">
+		<small>HEX FRONTIER / SCENARIO</small>
+	
+		<div class="scenario-title-row">
+			<h1 id="scenarioTitle">Untitled scenario</h1>
+	
+			<button
+				id="scenarioContext"
+				type="button"
+				hidden
+			>Briefing</button>
+		</div>
+	
+		<div id="scenarioBoard" class="muted"></div>
+
+	</div>
+
+    <div class="tools">
+    
+		<label for="forceView">View</label>
+		<select id="forceView" aria-label="Force view"></select>
+    
+		<label for="scenarioSelect">Scenario</label>
+        <select id="scenarioSelect" disabled>
+            <option value="">Loading scenarios…</option>
+        </select>
+        <span id="scenarioStatus" class="muted" role="status"></span>
+        <button id="generate" disabled>Start scenario</button>
+        <button id="previewBriefing" type="button" disabled>Preview briefing</button>
+
+        <details id="setupControls">
+            <summary>Setup</summary>
+            <div class="setup-options">
+		<label for="mapSource">Map source</label>
+
+		<select id="mapSource" aria-label="Map source">
+			<option value="scenario" selected>Scenario map</option>
+			<option value="generated">Generate from seed</option>
+		</select>
+			
+        <label for="seed">Map seed</label>
+        <input id="seed" value="FRONTIER" aria-label="Map seed">
+        <label for="radius">Sight bonus</label>
+        <select id="radius" aria-label="Sight radius">
+            <option value="0" selected>Unit sight</option>
+            <option value="1">Sight +1</option>
+            <option value="2">Sight +2</option>
+            <option value="3">Sight +3</option>
+        </select>
+
+        <label for="nation">Army</label>
+        <select id="nation" aria-label="Player army">
+            <option value="AMERICAN">American</option>
+            <option value="GERMAN">German</option>
+            <option value="SOVIET">Soviet</option>
+            <option value="BRITISH">British</option>
+        </select>
+
+            </div>
+        </details>
+
+        <button id="center">Center unit</button>
+        <button id="armyToggle">Army panel</button>
+
+        <button id="grid" aria-pressed="true">Grid on</button>
+    </div>
+    <div class="turn-bar">
+        <div>
+            <strong id="turnLabel">Choose a scenario</strong>
+            <div id="defaultObjective" class="muted" hidden></div>
+        <div id="controlObjective" class="muted" hidden></div>
+        <div id="fleetObjective" class="muted" hidden></div>
+        <div id="battleOutcome" class="muted" role="status"></div>
+        <div id="evacuationStatus" class="muted" role="status" hidden></div>
+            <div id="latestEvent" class="muted" hidden></div>
+        </div>
+        <button id="endTurn" disabled>End turn</button>
+    </div>
+</header>
+
+<main>
+    <aside>
+        <h2>SELECTED UNIT</h2>
+
+        <div class="info unit-card">
+            <canvas id="unitPortrait" width="64" height="64" aria-hidden="true"></canvas>
+            <div>
+                <strong id="unitName"></strong><br>
+                <span id="position"></span><br>
+                <span id="moves"></span><br>
+                <span id="supplies"></span>
+            </div>
+        </div>
+
+        <p id="ratings" class="muted"></p>
+
+        <div class="unit-actions">
+            <button id="moveMode" aria-pressed="false">
+                Move selected
+            </button>
+            <button id="resupply">Resupply</button>
+            <button id="entrench">Entrench</button>
+            <button id="evacuate" hidden>Evacuate</button>
+        </div>
+        <div id="attackTargets" class="unit-actions"></div>
+        <p id="actionHints" class="muted"></p>
+        <div id="airOperations" class="unit-actions"></div>
+        <div class="unit-actions">
+            <label for="standingOrder">Standing order</label>
+            <select id="standingOrder">
+                <option value="manual">Manual</option>
+                <option value="patrol">Patrol</option>
+                <option value="entrench">Entrench</option>
+                <option value="hold">Hold the line</option>
+                <option value="resupply">Resupply here</option>
+            </select>
+            <button id="patrolWaypoint" hidden>Set waypoint</button>
+        </div>
+        <p id="standingOrderStatus" class="muted" aria-live="polite"></p>
+
+        <div class="rule"></div>
+
+		<div class="context-heading">
+			<h2>LOCATION</h2>
+		
+			<button
+				id="siteContext"
+				class="context-button"
+				type="button"
+				aria-label="Read location background"
+				hidden
+			>?</button>
+		</div>
+		
+		<div id="siteInfo" class="muted"></div>
+
+        <div class="rule"></div>
+
+        <h2>UNIT ROSTER</h2>
+        <div id="armySummary" class="muted"></div>
+        <div id="roster"></div>
+
+
+        <div class="rule"></div>
+
+        <h2>OWNED LOCATIONS</h2>
+        <div id="ownedSites"></div>
+
+        <div class="rule"></div>
+
+        <h2>RECONNAISSANCE</h2>
+        <div class="stat" id="explored">0%</div>
+        <div class="muted">of the theater charted</div>
+
+        <div class="rule"></div>
+
+        <h2>FIELD NOTES</h2>
+        <div id="inspect" class="muted">
+            Hover over a charted hex to inspect it.
+        </div>
+
+        <div class="rule"></div>
+
+        <h2>CONTROLS</h2>
+
+        <div class="muted">
+            Click a piece to select; click again to cycle a stack.<br>
+            Click a highlighted empty hex to move.<br>
+            Click an enemy with a red outline to attack, or choose a target in the army panel.<br>
+            Use <b>Move selected</b> to enter a friendly stack.<br>
+            <kbd>Q</kbd> <kbd>W</kbd> northwest / northeast<br>
+            <kbd>A</kbd> <kbd>D</kbd> west / east<br>
+            <kbd>Z</kbd> <kbd>X</kbd> southwest / southeast<br>
+            <kbd>Space</kbd> center · <kbd>Escape</kbd> cancel move<br>
+            Drag to pan · wheel to zoom<br>
+            End turn passes play to the next side. The date advances after all sides play.<br>
+            Resupply uses owned stocks.<br>
+            Aircraft must land at a friendly airstrip or compatible carrier to resupply.<br>
+            Green outlines show affordable charted destinations.
+        </div>
+
+        <div class="rule"></div>
+
+        <h2>TERRAIN</h2>
+        <div class="legend" id="legend"></div>
+    </aside>
+
+    <div class="viewport">
+        <canvas
+            id="map"
+            aria-label="Hex terrain map. Select units by clicking or using the army roster."
+        ></canvas>
+
+        <div class="badge" id="status">ARMY COMMAND</div>
+        <div id="mapPreview" hidden></div>
+
+        <div class="bottom">
+            <div id="notice" role="status">
+                Select a piece or use the roster, then click a
+                highlighted destination.
+            </div>
+
+            <div class="pad" aria-label="Move selected unit">
+                <button data-dir="2" aria-label="Northwest">↖</button>
+                <button data-dir="1" aria-label="Northeast">↗</button>
+                <button id="padcenter" aria-label="Center selected unit">◎</button>
+                <button data-dir="3" aria-label="West">←</button>
+                <span></span>
+                <button data-dir="0" aria-label="East">→</button>
+                <button data-dir="4" aria-label="Southwest">↙</button>
+                <button data-dir="5" aria-label="Southeast">↘</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <span>
+        Army command · persistent exploration · terrain costs and supplies
+    </span>
+    <span id="perf">48 × 55 HEXES</span>
+</footer>
+
+<dialog id="handoffDialog" aria-labelledby="handoffTitle">
+    <h2 id="handoffTitle">Pass to the next player</h2>
+    <p>Hand over the controls, then reveal the next side’s map.</p>
+    <button id="beginTurn" type="button" autofocus>Begin turn</button>
+</dialog>
+
+<dialog id="contextDialog" aria-labelledby="contextTitle">
+    <div class="context-dialog-heading">
+        <h2 id="contextTitle">Background</h2>
+
+        <button
+            id="closeContext"
+            type="button"
+            autofocus
+        >Close</button>
+    </div>
+
+    <div id="contextText"></div>
+
+    <p class="muted">Press Escape to close.</p>
+</dialog>
+
+<script src="hex_tiles.js"></script>
+<script src="hex_unit_sprites.js"></script>
+<script src="army.js"></script>
+<script src="unit_definitions.js"></script>
+<script src="scenario_timeline.js"></script>
+<script src="scenario_briefing.js"></script>
+<script src="map_generator.js"></script>
+<script src="hex_render.js"></script>
+<script src="hex_geometry.js"></script>
+<script src="game_api.js"></script>
+<script src="unit_movement.js"></script>
+<script src="scenario_arracourt.js"></script>
+<script src="scenario_bastogne.js"></script>
+<script src="scenario_bulge.js"></script>
+<script src="scenario_dunkirk.js"></script>
+<script src="fixed_scenario.js"></script>
+<script src="scenario_pegasus.js"></script>
+<script src="scenario_arras.js"></script>
+<script src="scenario_dragoon.js"></script>
+<script src="scenario_colmar.js"></script>
+<script src="scenario_pearl_harbor.js"></script>
+<script src="scenario_coral_sea.js"></script>
+<script src="scenario_midway.js"></script>
+<script src="scenario_stalingrad.js"></script>
+<script src="scenario_guadalcanal.js"></script>
+<script src="scenario_kursk.js"></script>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURATION AND STATE
+========================================================= */
+
+const DEFAULT_GRID = { width: 48, height: 55 };
+const CONFIG = {
+    ...DEFAULT_GRID,
+    size: 27,
+    minZoom: 0.45,
+    maxZoom: 1.8
+};
+
+const TERRAIN = {
+    ocean:     { name: "Ocean",     color: "#244f65", passable: false },
+    grass:     { name: "Grassland", color: "#738652", passable: true },
+    forest:    { name: "Forest",    color: "#355f49", passable: true },
+    rough:     { name: "Rough",     color: "#8c8060", passable: true },
+    hills:     { name: "Hills",     color: "#9b9764", passable: true },
+    mountains: { name: "Mountains", color: "#777d79", passable: false },
+    city:      { name: "City",      color: "#a69978", passable: true }
+};
+
+const DIRS = HEX_DIRS;
+
+const canvas = document.querySelector("#map");
+const ctx = canvas.getContext("2d");
+
+const SIZE = CONFIG.size;
+const SQRT3 = Math.sqrt(3);
+const tileCache = new Map();
+
+let tiles = [];
+let cities = [];
+let roads = [];
+let rivers = [];
+
+let camera = { x: 0, y: 0 };
+
+let moves = 0;
+let radius = 0;
+let zoom = 1;
+let width = 0;
+let height = 0;
+let dpr = 1;
+let seed = 1;
+
+let showGrid = true;
+let hover = null;
+let dirty = true;
+let drag = null;
+
+let activeScenario = null;
+let activeUsesScenarioMap = false;
+let scenarioChoices = [];
+let scenarioScan = 0;
+const scenarioMenu = document.querySelector("#scenarioSelect");
+const scenarioStatus = document.querySelector("#scenarioStatus");
+const scenarioFilePattern = /^scenario_[a-z0-9][a-z0-9_-]*\.js$/i;
+
+function loadExternalScenarioScript(url, name) {
+    return new Promise((resolve, reject) => {
+        const beforeCount = HexFrontier.registeredScenarios().length;
+        const script = document.createElement("script");
+        script.src = url.href;
+        script.onload = () => {
+            const registered = HexFrontier.registeredScenarios();
+            if (registered.length > beforeCount) {
+                const factory = registered[registered.length - 1];
+                const scenario = factory.create();
+                resolve({ title: scenario.header.title.trim(), create: () => factory.create(), name });
+            } else {
+                reject(new Error("Extra scenario scripts must call HexFrontier.registerScenario(factory)."));
+            }
+        };
+        script.onerror = () => reject(new Error("Could not load " + name));
+        document.head.append(script);
+    });
+}
+
+function bundledScenarios() {
+    const candidates = [
+        { name: "scenario_arracourt.js", factory: typeof ArracourtScenario !== "undefined" ? ArracourtScenario : null },
+        { name: "scenario_bastogne.js", factory: typeof SiegeOfBastogneScenario !== "undefined" ? SiegeOfBastogneScenario : null },
+        { name: "scenario_bulge.js", factory: typeof BulgeScenario !== "undefined" ? BulgeScenario : null },
+        { name: "scenario_dunkirk.js", factory: typeof DunkirkScenario !== "undefined" ? DunkirkScenario : null },
+        { name: "scenario_pegasus.js", factory: typeof PegasusBridgeScenario !== "undefined" ? PegasusBridgeScenario : null },
+        { name: "scenario_arras.js", factory: typeof ArrasScenario !== "undefined" ? ArrasScenario : null },
+        { name: "scenario_dragoon.js", factory: typeof DragoonScenario !== "undefined" ? DragoonScenario : null },
+        { name: "scenario_colmar.js", factory: typeof ColmarScenario !== "undefined" ? ColmarScenario : null },
+        { name: "scenario_pearl_harbor.js", factory: typeof PearlHarborScenario !== "undefined" ? PearlHarborScenario : null },
+        { name: "scenario_coral_sea.js", factory: typeof CoralSeaScenario !== "undefined" ? CoralSeaScenario : null },
+        { name: "scenario_midway.js", factory: typeof MidwayScenario !== "undefined" ? MidwayScenario : null },
+        { name: "scenario_stalingrad.js", factory: typeof StalingradScenario !== "undefined" ? StalingradScenario : null },
+        { name: "scenario_guadalcanal.js", factory: typeof GuadalcanalScenario !== "undefined" ? GuadalcanalScenario : null },
+        { name: "scenario_kursk.js", factory: typeof KurskScenario !== "undefined" ? KurskScenario : null }
+    ];
+    return candidates
+        .filter(entry => typeof entry.factory?.create === "function")
+        .map(({ name, factory }) => ({ name, create: () => factory.create() }));
+}
+
+async function populateScenarioMenu(files) {
+    const scan = ++scenarioScan;
+    scenarioStatus.textContent = "Reading scenarios…";
+    const results = await Promise.allSettled(files.map(async file => {
+        if (file.create) {
+            return { title: file.create().header.title.trim(), create: file.create, name: file.name };
+        }
+        return loadExternalScenarioScript(file.url, file.name);
+    }));
+    if (scan !== scenarioScan) return;
+
+    scenarioChoices = results.flatMap(result =>
+        result.status === "fulfilled" ? [result.value] : []
+    ).sort((a, b) => a.title.localeCompare(b.title) || a.name.localeCompare(b.name));
+
+    scenarioMenu.replaceChildren();
+    for (const [index, scenario] of scenarioChoices.entries()) {
+        const duplicate = scenarioChoices.some(other =>
+            other !== scenario && other.title === scenario.title
+        );
+        const label = duplicate ? `${scenario.title} (${scenario.name})` : scenario.title;
+        scenarioMenu.add(new Option(label, String(index)));
+    }
+    const failures = results.flatMap((result, index) =>
+        result.status === "rejected" ? [files[index].name] : []
+    );
+    if (!scenarioChoices.length) scenarioMenu.add(new Option("No scenarios found", ""));
+    const count = scenarioChoices.length;
+    scenarioStatus.textContent = count
+        ? `${count} scenario${count === 1 ? "" : "s"} available.`
+        : "No scenario scripts are available beside this page.";
+    if (failures.length) {
+        scenarioStatus.textContent += " Could not load " + failures.join(", ") + ".";
+    }
+    scenarioMenu.disabled = !count;
+    document.querySelector("#generate").disabled = !count;
+    document.querySelector("#previewBriefing").disabled = !count;
+}
+
+async function loadScenarioMenu() {
+    const files = new Map(bundledScenarios().map(file => [file.name, file]));
+    if (/^https?:$/.test(location.protocol)) {
+        const directory = new URL("./", location.href);
+        try {
+            const response = await fetch(directory);
+            if (response.ok) {
+                const index = new DOMParser().parseFromString(
+                    await response.text(), "text/html"
+                );
+                for (const anchor of index.querySelectorAll("a[href]")) {
+                    const url = new URL(anchor.getAttribute("href"), directory);
+                    const name = url.pathname.split("/").pop();
+                    if (url.origin !== directory.origin ||
+                        url.pathname.slice(0, -name.length) !== directory.pathname ||
+                        !scenarioFilePattern.test(name) || files.has(name)) continue;
+                    files.set(name, { name, url });
+                }
+            }
+        } catch (error) {
+            console.warn("Could not list extra scenario scripts.", error);
+        }
+    }
+    await populateScenarioMenu([...files.values()]);
+}
+
+let playerArmy = null;
+let selectedUnitID = null;
+let sites = [];
+let turn = 1;
+let turnId = 0;
+let battleResult = null;
+let evacuation = null;
+let controlObjective = null;
+let fleetObjective = null;
+let moveMode = false;
+let reachable = [];
+let selectedActions = null;
+let patrolPicking = false;
+const orderLabels = { patrol: "Patrol", entrench: "Entrench", hold: "Hold the line", resupply: "Resupply here" };
+let attackable = [];
+
+let scenarioTimeline = ScenarioTimeline.create();
+
+// Scenario force ID -> army and display information.
+let scenarioArmies = new Map();
+
+// Exploration belongs to each force separately.
+let forceExploration = new Map();
+
+let forceTurnOrder = [];
+let activeForceID = null;
+let forceView = "all";
+
+/* =========================================================
+   LOAD BOARD AND START SCENARIO
+========================================================= */
+
+function generate() {
+    try {
+        const selected = scenarioChoices[Number(scenarioMenu.value)];
+        if (!selected) {
+            notice("Select a scenario first.");
+            return;
+        }
+        document.querySelector("#setupControls").open = false;
+        activeScenario = selected.create();
+        const source = document.querySelector("#mapSource").value;
+
+        if (source === "scenario") {
+            loadScenarioMap(activeScenario);
+        } else {
+            generateMapTerrain(
+                document.querySelector("#seed").value
+            );
+        }
+
+        moves = 0;
+        hover = null;
+
+        setupScenario();
+        initializeOpposingArmies();
+        HexFrontier.initializeAirBases();
+        turnId++;
+        battleResult = null;
+        patrolPicking = false;
+        evacuation = source === "scenario" && activeScenario.evacuation
+            ? { ...activeScenario.evacuation, embarked: 0, used: new Map(), result: "" }
+            : null;
+        activeUsesScenarioMap = source === "scenario";
+        fleetObjective = activeUsesScenarioMap ? activeScenario.fleetObjective ?? null : null;
+        controlObjective = activeUsesScenarioMap ? activeScenario.controlObjective ?? null : null;
+        reveal();
+        centerUnit();
+
+        notice(
+            (source === "scenario"
+                ? "Scenario map loaded. "
+                : "Map generated from seed. ") +
+            "Opening forces deployed."
+        );
+
+        dirty = true;
+
+    } catch (error) {
+        notice(error.message);
+        console.error(error);
+    }
+}
+
+/* =========================================================
+   GENERATION PATHFINDING — A* WITH SHARED MIN-HEAP
+========================================================= */
+
+function findPath(start, end, costs, river = false) {
+    const heap = new MinHeap(item => item.f);
+
+    const score = new Map([
+        [index(start.q, start.r), 0]
+    ]);
+
+    const from = new Map();
+
+    heap.push({
+        t: start,
+        g: 0,
+        f: distance(start, end) * (river ? 0.35 : 1)
+    });
+
+    while (heap.length) {
+        let { t, g } = heap.pop();
+
+        const id = index(t.q, t.r);
+
+        if (g !== score.get(id)) continue;
+
+        if (t === end) {
+            const result = [end];
+
+            while (t !== start) {
+                t = from.get(index(t.q, t.r));
+                result.push(t);
+            }
+
+            return result.reverse();
+        }
+
+        for (const next of neighbors(t)) {
+            const cost = costs[next.type];
+
+            if (cost === undefined) continue;
+
+            if (
+                river &&
+                next.type === "ocean" &&
+                next !== end
+            ) {
+                continue;
+            }
+
+            let stepCost = cost;
+
+            if (river) {
+                const uphill = Math.max(
+                    0,
+                    next.elevation - t.elevation
+                );
+
+                const downhill = Math.max(
+                    0,
+                    t.elevation - next.elevation
+                );
+
+                const variation =
+                    noise(next.q, next.r, 391) * 2.6;
+
+                stepCost = Math.max(
+                    0.35,
+                    cost * 0.6 +
+                    variation +
+                    uphill * 24 -
+                    downhill * 4
+                );
+            }
+
+            const nextScore = g + stepCost;
+            const nextIndex = index(next.q, next.r);
+
+            if (
+                nextScore <
+                (score.get(nextIndex) ?? Infinity)
+            ) {
+                score.set(nextIndex, nextScore);
+                from.set(nextIndex, t);
+
+                heap.push({
+                    t: next,
+                    g: nextScore,
+                    f: nextScore +
+                        distance(next, end) *
+                        (river ? 0.35 : 1)
+                });
+            }
+        }
+    }
+
+    return [];
+}
+
+function link(path, field) {
+    for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1];
+        const b = path[i];
+
+        const direction = HEX_DIRS.findIndex(
+            ([q, r]) =>
+                a.q + q === b.q &&
+                a.r + r === b.r
+        );
+
+        a[field].add(direction);
+        b[field].add((direction + 3) % 6);
+    }
+}
+
+/* =========================================================
+   STARTING LOCATIONS
+========================================================= */
+
+function largestLandArea() {
+    const visited = new Set();
+    let largest = [];
+
+    for (const tile of tiles) {
+        const id = index(tile.q, tile.r);
+
+        if (
+            visited.has(id) ||
+            !TERRAIN[tile.type].passable
+        ) {
+            continue;
+        }
+
+        const area = [tile];
+        visited.add(id);
+
+        for (let i = 0; i < area.length; i++) {
+            for (const next of neighbors(area[i])) {
+                const nextID = index(next.q, next.r);
+
+                if (
+                    !visited.has(nextID) &&
+                    TERRAIN[next.type].passable
+                ) {
+                    visited.add(nextID);
+                    area.push(next);
+                }
+            }
+        }
+
+        if (area.length > largest.length) {
+            largest = area;
+        }
+    }
+
+    return largest;
+}
+
+function recordOwnership(site) {
+    const p = armyPosition(site);
+
+    playerArmy.captureSite(
+        site.kind,
+        site.name,
+        p.x,
+        p.y
+    );
+
+    if (site.hasAirfield) {
+        playerArmy.captureSite(
+            ARMY_SITE.AIRFIELD,
+            site.name + " Airfield",
+            p.x,
+            p.y
+        );
+    }
+
+    if (site.hasMunitions) {
+        playerArmy.captureSite(
+            ARMY_SITE.MUNITIONS,
+            site.name + " Depot",
+            p.x,
+            p.y
+        );
+    }
+}
+
+function validateAndDeployUnits(army, deployments, labelPrefix = "deployment") {
+    for (const deployment of deployments) {
+        const { x, y } = deployment;
+        const axial = offsetToAxial(x, y);
+        const tile =
+            Number.isInteger(x) && Number.isInteger(y)
+                ? get(axial.q, axial.r)
+                : null;
+
+        if (!tile) {
+            throw new Error(`Invalid ${labelPrefix} hex.`);
+        }
+
+        const definition = UnitDefinitions.get(
+            army.nation,
+            deployment.type
+        );
+
+        if (
+            definition.movement.type !== "air" &&
+            !Number.isFinite(
+                UnitDefinitions.terrainCosts[
+                    definition.movement.type
+                ]?.[tile.type]
+            )
+        ) {
+            throw new Error(
+                `Invalid ${labelPrefix} terrain for ` + deployment.type
+            );
+        }
+
+        UnitDefinitions.create(
+            army.nation,
+            deployment.type,
+            deployment.amount,
+            x,
+            y
+        );
+    }
+
+    for (const deployment of deployments) {
+        const id = army.addUnit(
+            deployment.type,
+            deployment.amount,
+            deployment.x,
+            deployment.y,
+            deployment
+        );
+
+        UnitDefinitions.initialize(
+            army.getUnit(id),
+            army.nation
+        );
+    }
+}
+
+function setupScenario() {
+    if (
+        document.querySelector("#mapSource").value === "scenario" &&
+        Array.isArray(activeScenario.fixedSites)
+    ) {
+        setupFixedScenario();
+        return;
+    }
+    
+    const nation = document.querySelector("#nation").value;
+
+    playerArmy = new Army(
+        nation,
+        nation === "AMERICAN"
+            ? "US Expeditionary Army"
+            : "German Field Army"
+    );
+
+    selectedUnitID = null;
+    turn = 1;
+    moveMode = false;
+
+    scenarioTimeline = createScenarioTimeline(nation);
+
+    let land = largestLandArea();
+
+    if (land.length < 12) {
+        const mid = get(
+            Math.floor(CONFIG.width / 2) -
+                Math.floor(CONFIG.height / 4),
+            Math.floor(CONFIG.height / 2)
+        );
+
+        for (const tile of tiles) {
+            if (distance(tile, mid) <= 4) {
+                tile.type = "grass";
+            }
+        }
+
+        land = largestLandArea();
+    }
+
+    const landIDs = new Set(
+        land.map(tile => index(tile.q, tile.r))
+    );
+
+    const midpoint = {
+        q: CONFIG.width / 2 - CONFIG.height / 4,
+        r: CONFIG.height / 2
+    };
+
+    const home = cities
+        .filter(tile =>
+            landIDs.has(index(tile.q, tile.r))
+        )
+        .sort((a, b) =>
+            distance(a, midpoint) -
+            distance(b, midpoint)
+        )[0] ?? land[0];
+
+    if (!cities.includes(home)) {
+        cities.push(home);
+    }
+
+    home.type = "city";
+
+    const base = cities
+        .filter(tile =>
+            tile !== home &&
+            landIDs.has(index(tile.q, tile.r))
+        )
+        .sort((a, b) =>
+            distance(a, home) -
+            distance(b, home)
+        )[0] ??
+        land
+            .filter(tile => tile !== home)
+            .sort((a, b) =>
+                Math.abs(distance(a, home) - 6) -
+                Math.abs(distance(b, home) - 6)
+            )[0];
+
+    if (!cities.includes(base)) {
+        cities.push(base);
+    }
+
+    base.type = "city";
+
+    const homeRoad = findPath(home, base, {
+        grass: 1,
+        city: 1,
+        forest: 2,
+        rough: 2,
+        hills: 3
+    });
+
+    if (homeRoad.length) {
+        roads.push(homeRoad);
+        link(homeRoad, "road");
+    }
+
+    const names = [
+        "Briarford",
+        "Stonebridge",
+        "Oakridge",
+        "Millhaven",
+        "Riverton",
+        "Northgate",
+        "Ashfield",
+        "Greenford",
+        "Kingswell",
+        "Eastmere"
+    ];
+
+    let neutral = 0;
+
+    sites = cities.map(tile => {
+        const isHome = tile === home;
+        const isBase = tile === base;
+
+        const preset = isHome
+            ? activeScenario.city
+            : isBase
+                ? activeScenario.base
+                : null;
+
+        const n = neutral++;
+
+		return {
+			q: tile.q,
+			r: tile.r,
+		
+			historicalContext: preset?.historicalContext ?? "",
+
+            name: preset?.name ?? (
+                names[n % names.length] +
+                (n >= names.length ? " " + (n + 1) : "")
+            ),
+
+            kind: isBase
+                ? ARMY_SITE.BASE
+                : ARMY_SITE.CITY,
+
+            owner: isHome || isBase ? nation : null,
+
+            population: preset?.population ?? (
+                4000 +
+                Math.floor(
+                    noise(tile.q, tile.r, 808) * 24000
+                )
+            ),
+
+            industry: preset?.industry ?? (
+                1 +
+                Math.floor(
+                    noise(tile.q, tile.r, 809) * 4
+                )
+            ),
+
+            hasAirfield: preset?.hasAirfield ??
+                noise(tile.q, tile.r, 810) > 0.6,
+
+            hasMunitions:
+                isBase ||
+                isHome ||
+                noise(tile.q, tile.r, 811) > 0.55,
+
+            supply: {
+                fuel: preset?.fuel ?? 60,
+                ammo: preset?.ammo ?? 40
+            }
+        };
+    });
+
+    sites
+        .filter(site => site.owner === nation)
+        .forEach(recordOwnership);
+
+    initializeScenarioForces(home, base, land);
+}
+
+/* =========================================================
+   INITIAL TIMELINE EVENT
+========================================================= */
+
+function createScenarioTimeline(nation) {
+    const events = activeScenario.timeline.map(event => ({
+        ...event,
+        nation: event.nation ?? nation
+    }));
+
+	const timeline = ScenarioTimeline.create(
+		events,
+		activeScenario.header
+	);
+
+    const initialEvents = timeline.events.filter(event =>
+        event.type === "initialSetup" &&
+        event.nation === nation
+    );
+
+    if (initialEvents.length !== 1) {
+        throw new Error(
+            "The player needs exactly one initialSetup event."
+        );
+    }
+
+    return timeline;
+}
+
+function initializeScenarioForces(
+    home,
+    base,
+    land = largestLandArea()
+) {
+    const event = scenarioTimeline.events.find(event =>
+        event.type === "initialSetup" &&
+        event.nation === playerArmy.nation
+    );
+
+    if (!event) {
+        throw new Error("Missing initialSetup event.");
+    }
+
+    const state = scenarioTimeline.progress[event.id];
+
+    if (
+        state.status === "completed" ||
+        state.status === "cancelled"
+    ) {
+        return false;
+    }
+
+    if (
+        turn !== 1 ||
+        playerArmy.units.length !== 0
+    ) {
+        throw new Error(
+            "Initial forces can only be placed into a new " +
+            "empty army on turn 1."
+        );
+    }
+
+    const fields = land
+        .filter(tile =>
+            tile !== home &&
+            tile !== base &&
+            tile.type !== "city"
+        )
+        .sort((a, b) =>
+            distance(a, home) -
+            distance(b, home)
+        );
+
+    let fieldIndex = 0;
+
+    const placements = event.deployments.map(deployment => {
+        const definition = UnitDefinitions.get(
+            playerArmy.nation,
+            deployment.type
+        );
+
+        let tile = deployment.at === "base"
+            ? base
+            : home;
+
+        if (deployment.at === "field") {
+            const options = fields.filter(candidate =>
+                definition.movement.type === "air" ||
+                Number.isFinite(
+                    UnitDefinitions.terrainCosts[
+                        definition.movement.type
+                    ]?.[candidate.type]
+                )
+            );
+
+            tile = options[
+                fieldIndex++ % options.length
+            ] ?? home;
+        }
+
+        if (!tile) {
+            throw new Error(
+                "No initial deployment location for " +
+                deployment.type
+            );
+        }
+
+        const position = armyPosition(tile);
+
+        return {
+            ...deployment,
+            ...position
+        };
+    });
+
+    validateAndDeployUnits(playerArmy, placements, "initial deployment");
+
+    ScenarioTimeline.record(
+        scenarioTimeline,
+        event.id,
+        "completed",
+        turn,
+        event.message || "Initial forces deployed."
+    );
+
+    selectedUnitID = playerArmy.units[0]?.id ?? null;
+
+    return true;
+}
+
+/* =========================================================
+   EXPLORATION
+========================================================= */
+
+function updateVisibility() {
+    if (!playerArmy) return;
+
+    let explored = forceExploration.get(activeForceID);
+
+    if (!explored) {
+        explored = new Set();
+        forceExploration.set(activeForceID, explored);
+    }
+
+    for (const tile of tiles) {
+        tile.inSight = false;
+    }
+
+    const sources = playerArmy.units
+        .filter(group => group.amount > 0 && !group.airBase)
+        .map(group => ({
+            ...unitHex(group),
+            sight: UnitDefinitions.of(group).spotting + radius
+        }));
+
+    for (const site of sites) {
+        if (site.owner === playerArmy.nation) {
+            sources.push({
+                q: site.q,
+                r: site.r,
+                sight: 1
+            });
+        }
+    }
+
+    for (const source of sources) {
+        for (
+            let dr = -source.sight;
+            dr <= source.sight;
+            dr++
+        ) {
+            const minimum = Math.max(
+                -source.sight,
+                -dr - source.sight
+            );
+
+            const maximum = Math.min(
+                source.sight,
+                -dr + source.sight
+            );
+
+            for (let dq = minimum; dq <= maximum; dq++) {
+                const tile = get(
+                    source.q + dq,
+                    source.r + dr
+                );
+
+                if (!tile) continue;
+
+                tile.inSight = true;
+                explored.add(index(tile.q, tile.r));
+            }
+        }
+    }
+
+    for (const tile of tiles) {
+        tile.seen =
+            forceView === "all" ||
+            explored.has(index(tile.q, tile.r));
+
+        tile.visible = tile.inSight || forceView === "all";
+    }
+}
+
+function reveal() {
+    updateVisibility();
+    refreshGameUI();
+}
+
+function refreshGameUI() {
+    const count = tiles.filter(tile => tile.seen).length;
+
+    document.querySelector("#explored").textContent =
+        (100 * count / tiles.length).toFixed(1) + "%";
+
+    refreshReachable();
+    updateArmyUI();
+
+    dirty = true;
+}
+
+function notice(text) {
+    document.querySelector("#notice").textContent = text;
+}
+
+function centerUnit() {
+    const group = selectedUnit();
+
+    if (!group) return;
+
+    const hex = unitHex(group);
+
+    camera = center(hex.q, hex.r);
+
+    dirty = true;
+}
+
+/* =========================================================
+   TURNS AND SUPPLIES
+========================================================= */
+
+function issueCommand(type, fields = {}) {
+    const result = HexFrontier.dispatch({
+        type, ...fields, forceId: activeForceID, turnId
+    });
+    if (!result.ok) notice(result.message);
+    return result;
+}
+
+function updateAttackTargets() {
+    const container = document.querySelector("#attackTargets");
+    container.replaceChildren();
+    for (const target of attackable) {
+        const button = document.createElement("button");
+        button.textContent = `Attack ${target.name} (${target.x}, ${target.y}) · ${target.losses} losses`;
+        button.addEventListener("click", () => attackTarget(target));
+        container.append(button);
+    }
+}
+
+function attackTarget(target) {
+    issueCommand("attack", {
+        unitId: selectedUnitID, targetForceId: target.forceId, targetUnitId: target.unitId
+    });
+}
+
+function updateControlObjectiveUI() {
+    const element = document.querySelector("#controlObjective");
+    element.hidden = !controlObjective;
+    if (!controlObjective) return;
+    const objective = HexFrontier.objective();
+    const side = scenarioArmies.get(objective.forceId).label;
+    const count = objective.sites.filter(site => site.controlled).length;
+    const holdings = objective.sites.map(site => `${site.name} (${site.controlled ? "held" : "unsecured"})`);
+    element.textContent = `${side} objectives ${count}/${objective.sites.length} · ${holdings.join(" · ")}`;
+}
+
+function updateEvacuationUI() {
+    const status = document.querySelector("#evacuationStatus");
+    const button = document.querySelector("#evacuate");
+    document.querySelector("#endTurn").disabled = Boolean(evacuation?.result || battleResult);
+    document.querySelector("#battleOutcome").textContent = battleResult?.message ?? "";
+    status.hidden = !evacuation;
+    button.hidden = !evacuation || activeForceID !== evacuation.forceID;
+    button.disabled = true;
+    if (!evacuation) return;
+
+    const verb = evacuation.verb ?? "Evacuate";
+    status.textContent = evacuation.result ||
+        `${verb} ${evacuation.embarked}/${evacuation.target} strength · By round ${activeScenario.durationTurns}`;
+    const available = selectedActions?.evacuate ?? 0;
+    button.disabled = !available;
+    button.textContent = available ? `${verb} ${available}` : verb;
+}
+
+/* =========================================================
+   SIDEBAR AND INSPECTION
+========================================================= */
+
+function escapeHTML(value) {
+    const characters = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    };
+
+    return String(value).replace(
+        /[&<>"']/g,
+        character => characters[character]
+    );
+}
+
+function updateStandingOrderUI(group) {
+    const select = document.querySelector("#standingOrder");
+    const waypoint = document.querySelector("#patrolWaypoint");
+    const current = HexFrontier.order(group?.id);
+    select.value = patrolPicking ? "patrol" : current?.mode ?? "manual";
+    select.disabled = !selectedActions;
+    waypoint.hidden = !selectedActions || select.value !== "patrol";
+    waypoint.textContent = patrolPicking ? "Cancel waypoint" : "Set waypoint";
+    document.querySelector("#standingOrderStatus").textContent = patrolPicking
+        ? "Click a charted hex to set the far end of the patrol."
+        : current?.mode === "patrol"
+            ? `Patrol between ${current.waypoints.map(({ x, y }) => `(${x}, ${y})`).join(" and ")}`
+            : "";
+}
+
+function togglePatrolWaypoint() {
+    patrolPicking = !patrolPicking;
+    updateStandingOrderUI(selectedUnit());
+}
+
+function updateUnitPortrait(group) {
+    const portrait = document.querySelector("#unitPortrait");
+    portrait.hidden = !group;
+    const context = portrait.getContext("2d");
+    context.clearRect(0, 0, portrait.width, portrait.height);
+    if (!group) return;
+    if (UnitDefinitions.isNavalCounter(group)) {
+        drawNavalCounter(group, { x: 32, y: 32 }, currentForce().color, context, 1.6);
+    } else {
+        drawHexUnit(context, UnitDefinitions.getSpriteID(group), 0, 0, 64);
+    }
+}
+
+function updateAirOperations() {
+    const panel = document.querySelector("#airOperations");
+    panel.replaceChildren();
+    const operations = selectedActions?.air;
+    if (!operations) return;
+
+    const status = document.createElement("div");
+    status.className = "muted";
+    panel.append(status);
+    const addButton = (label, handler) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.onclick = handler;
+        panel.append(button);
+        return button;
+    };
+
+    if (operations.occupants) {
+        status.textContent = `Hangar ${operations.occupants.length}/${operations.capacity} · Stores ${operations.stores.fuel} fuel / ${operations.stores.ammo} ammo`;
+        for (const plane of operations.occupants) {
+            addButton(plane.name, () => selectUnit(plane.unitId, true));
+        }
+    } else if (operations.basedAt) {
+        status.textContent = `Based at ${operations.basedAt}` +
+            (operations.canLaunch ? "" : " · Launch unavailable");
+        const launchButton = addButton("Launch", () => issueCommand("launch", { unitId: selectedUnitID }));
+        launchButton.disabled = !operations.canLaunch;
+    } else {
+        status.textContent = operations.landingSites.length
+            ? "Airborne · Landing available"
+            : "Airborne · Fly to a friendly airstrip or compatible carrier to land";
+        for (const base of operations.landingSites) {
+            addButton("Land at " + base.name, () => issueCommand("land", { unitId: selectedUnitID, baseKey: base.key }));
+        }
+    }
+}
+
+function updateActionHints(group) {
+    const hints = [];
+    if (group && selectedActions && !selectedActions.air?.basedAt) {
+        const definition = UnitDefinitions.of(group);
+        if (!reachable.length) {
+            const why = !definition.movement.points ? "Unit is immobile"
+                : !group.movementLeft ? "No movement left"
+                : definition.maxFuel && !group.fuel ? "No fuel"
+                : "No reachable charted hex";
+            hints.push(why);
+        }
+        if (!attackable.length) {
+            const why = !definition.attacksPerTurn ? "Unit cannot attack"
+                : !group.attacksLeft ? "No attacks left"
+                : !group.ammo ? "No ammunition"
+                : "No visible target in range this unit can attack";
+            hints.push(why);
+        }
+        if (!selectedActions.resupply && (definition.maxAmmo || definition.maxFuel)) {
+            const tile = unitHex(group);
+            const site = siteAt(get(tile.q, tile.r));
+            if (site?.owner === playerArmy.nation && definition.movement.type === "air" && !site.hasAirfield) {
+                hints.push("Aircraft need a friendly airfield to resupply");
+            } else if (site?.owner === playerArmy.nation) {
+                hints.push("Supplies full or depot out of stock");
+            } else if (group.fuel < definition.maxFuel || group.ammo < definition.maxAmmo) {
+                hints.push("Resupply at a friendly location");
+            }
+        }
+    }
+    const element = document.querySelector("#actionHints");
+    element.textContent = hints.join(" · ");
+    element.hidden = !hints.length;
+}
+
+function hoverMove(tile) {
+    return !patrolPicking && tile && reachable.find(entry => entry.tile === tile);
+}
+
+function updateMapPreview(tile) {
+    const preview = document.querySelector("#mapPreview");
+    preview.hidden = true;
+    if (!tile || patrolPicking) return;
+
+    const { x, y } = armyPosition(tile);
+    const targets = attackable.filter(target => target.x === x && target.y === y);
+    const move = hoverMove(tile);
+    if (targets.length) {
+        const target = targets[0];
+        preview.textContent = `Attack ${target.name} · Range ${target.range} · ${target.losses} projected losses` +
+            (targets.length > 1 ? ` · ${targets.length} targets in stack, choose in unit panel` : "");
+    } else if (move) {
+        preview.textContent = `Move to (${x}, ${y}) · ${move.cost} movement` +
+            (unitsAt(tile).length && !moveMode ? " · Choose Move selected to enter this stack" : "");
+    } else {
+        const group = selectedUnit();
+        if (!group || !selectedActions || !tile.inSight || !enemyAt(tile)) return;
+        const hexes = distance(unitHex(group), tile);
+        const definition = UnitDefinitions.of(group);
+        const reason = hexes > definition.range ? "Out of range"
+            : !group.attacksLeft ? "No attacks left"
+            : !group.ammo ? "No ammunition"
+            : "Unit cannot attack targets on this hex";
+        preview.textContent = `${reason} · Distance ${hexes}`;
+    }
+    preview.hidden = false;
+}
+
+function drawMovePreview() {
+    const route = hoverMove(hover)?.path;
+    if (!route?.length) return;
+    ctx.save();
+    ctx.beginPath();
+    route.forEach(({ x, y }, step) => {
+        const point = screen(offsetToAxial(x, y));
+        if (step === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+    });
+    ctx.strokeStyle = "#e6efaa";
+    ctx.lineWidth = Math.max(2, 2.5 * zoom);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function updateArmyUI() {
+    updateScenarioInformation();
+
+    const dateLabel = scenarioDateLabel();
+    const forceLabel = currentForce()?.label || playerArmy?.nation;
+
+    const deadline = (controlObjective || fleetObjective || evacuation) ? activeScenario.durationTurns : null;
+    const roundLabel = deadline ? `Round ${turn} of ${deadline}` : `Round ${turn}`;
+    document.querySelector("#turnLabel").textContent =
+        [forceLabel && forceLabel + " turn", roundLabel, dateLabel].filter(Boolean).join(" · ");
+
+    const group = selectedUnit();
+    updateEvacuationUI();
+    updateControlObjectiveUI();
+    const defaultGoal = document.querySelector("#defaultObjective");
+    defaultGoal.hidden = Boolean(controlObjective || fleetObjective || evacuation || battleResult);
+    if (!defaultGoal.hidden) {
+        defaultGoal.textContent = forceTurnOrder.length > 1
+            ? "Objective · Eliminate all opposing unit groups"
+            : "Single-force exercise · No scored objective";
+    }
+    const fleetStatus = document.querySelector("#fleetObjective");
+    const fleet = HexFrontier.fleetGoals();
+    fleetStatus.hidden = !fleet;
+    if (fleet) fleetStatus.textContent = fleet.goals.map(goal =>
+        `${scenarioArmies.get(goal.forceId).label}: ${goal.sunk}/${goal.required} target ships sunk`
+    ).join(" · ");
+    updateAttackTargets();
+    updateStandingOrderUI(group);
+    updateUnitPortrait(group);
+    updateActionHints(group);
+    updateAirOperations();
+    updateMapPreview(hover);
+
+    if (!group) {
+        document.querySelector("#unitName").textContent = "No units available";
+        for (const id of ["position", "moves", "supplies", "ratings", "siteInfo", "roster", "ownedSites", "armySummary"]) {
+            document.getElementById(id).textContent = "";
+        }
+        document.querySelector("#status").textContent =
+            `${forceLabel} · TURN ${turn}`;
+    }
+
+    for (const id of ["center", "moveMode", "resupply", "entrench"]) {
+        document.getElementById(id).disabled = !group;
+    }
+
+    if (!group) return;
+
+    const definition = UnitDefinitions.of(group);
+    const hex = unitHex(group);
+
+    document.querySelector("#unitName").textContent =
+        UnitDefinitions.displayName(group);
+
+    document.querySelector("#position").textContent =
+        `Column ${group.x}, row ${group.y}`;
+
+    document.querySelector("#moves").textContent =
+        `Strength ${group.amount} · Movement ` +
+        `${group.movementLeft}/${definition.movement.points} · Attacks ${group.attacksLeft}/${definition.attacksPerTurn}`;
+
+    document.querySelector("#supplies").textContent =
+        `Fuel ${
+            definition.maxFuel
+                ? group.fuel + "/" + definition.maxFuel
+                : "—"
+        } · Ammo ${group.ammo}/${definition.maxAmmo}`;
+
+    document.querySelector("#ratings").textContent =
+        (fleetObjective
+            ? `Attack: ship ${definition.attack.ship} / air ${definition.attack.aircraft} · `
+            : `Attack: infantry ${definition.attack.infantry} / armor ${definition.attack.armor} / air ${definition.attack.aircraft} · `) +
+        `Range ${definition.range}`;
+
+    document.querySelector("#status").textContent =
+        `${forceLabel} · TURN ${turn} · ` +
+        UnitDefinitions.displayName(group).toUpperCase();
+
+    const owned = sites.filter(
+        site => site.owner === playerArmy.nation
+    );
+
+    document.querySelector("#armySummary").textContent =
+        `${playerArmy.units.length} groups · ` +
+        `${playerArmy.countUnits()} strength · ` +
+        `${owned.length} locations`;
+
+    document.querySelector("#moveMode").textContent =
+        moveMode
+            ? "Choose destination…"
+            : "Move selected";
+
+    document.querySelector("#moveMode").setAttribute(
+        "aria-pressed",
+        String(moveMode)
+    );
+
+    const site = siteAt(get(hex.q, hex.r));
+    document.querySelector("#resupply").disabled = !selectedActions?.resupply;
+    document.querySelector("#entrench").disabled = !selectedActions?.canEntrench;
+    document.querySelector("#moveMode").disabled = !reachable.length;
+
+    document.querySelector("#siteInfo").textContent = site
+        ? (
+            `${site.name} · ${
+                site.kind === ARMY_SITE.BASE ? "Base" : "City"
+            }\n` +
+            `${site.owner ?? "Neutral"} · Population ` +
+			`${
+				site.population > 0
+					? site.population.toLocaleString()
+					: "unspecified"
+			}\n` +
+            `Industry ${site.industry} · Airfield ` +
+            `${site.hasAirfield ? "yes" : "no"}\n` +
+            `Depot ${site.hasMunitions ? "yes" : "no"} · ` +
+            `Fuel ${site.supply.fuel} · Ammo ${site.supply.ammo}`
+        )
+        : `Field position · Entrenchment ${group.entrenchment}/5`;
+    if (site?.evacuationCapacity && evacuation) {
+        const remaining = site.evacuationCapacity - (evacuation.used.get(site) ?? 0);
+        document.querySelector("#siteInfo").textContent +=
+            `\nEmbarkation today ${remaining}/${site.evacuationCapacity}`;
+    }
+
+    document.querySelector("#roster").innerHTML =
+        playerArmy.units.map(unit => {
+            const selected = unit.id === group.id;
+            const orderLabel = orderLabels[HexFrontier.order(unit.id)?.mode];
+
+            return (
+                `<button class="roster-unit ${
+                    selected ? "selected" : ""
+                }" data-unit="${unit.id}" ` +
+                `aria-pressed="${selected}">` +
+                `<strong>${escapeHTML(UnitDefinitions.displayName(unit))}</strong>` +
+                `<span>×${unit.amount} · ${unit.x}, ${unit.y} · ` +
+                `MP ${unit.movementLeft}${orderLabel ? " · " + orderLabel : ""}</span>` +
+                `</button>`
+            );
+        }).join("");
+
+    document.querySelector("#ownedSites").innerHTML =
+        owned.map(site =>
+            `<button class="site-button" ` +
+            `data-site="${index(site.q, site.r)}">` +
+            `${escapeHTML(site.name)}` +
+            `<span>${site.hasAirfield ? "Airfield · " : ""}` +
+            `Industry ${site.industry}</span>` +
+            `</button>`
+        ).join("");
+}
+
+function describeTile(tile) {
+    if (!tile?.seen) {
+        return "Uncharted territory.";
+    }
+
+    const site = siteAt(tile);
+    const position = armyPosition(tile);
+	const groups = visibleUnitsAt(tile);
+
+    return (
+        `${site ? site.name + " · " : ""}` +
+        `${TERRAIN[tile.type].name} · ` +
+        `Column ${position.x}, row ${position.y}` +
+        `${tile.road.size ? " · Road" : ""}` +
+        `${tile.river.size ? " · River" : ""}` +
+        `${
+            site
+                ? " · " + (site.owner ?? "Neutral") +
+                  " · Industry " + site.industry +
+                  (site.hasAirfield ? " · Airfield" : "")
+                : ""
+        }` +
+		`${
+			groups.length
+				? " · " + groups.map(entry =>
+					(entry.force.label || entry.forceID) + " " +
+					UnitDefinitions.displayName(entry.unit) +
+					" ×" + entry.unit.amount
+				).join(", ")
+				: ""
+		}` +
+        `${
+            tile.visible
+                ? " · In sight"
+                : " · Previously explored"
+        }`
+    );
+}
+
+/* =========================================================
+   CACHED TERRAIN TILES
+========================================================= */
+
+for (const type of Object.keys(TERRAIN)) {
+    TERRAIN[type].color =
+        HEX_PALETTE[TERRAIN_PALETTE_IDS[type]];
+}
+
+/* =========================================================
+   MAP DRAWING
+========================================================= */
+
+function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.fillStyle = "#0c151c";
+    ctx.fillRect(0, 0, width, height);
+    if (!tiles.length) return;
+
+    const visible = [];
+    const size = SIZE * zoom;
+
+    const r0 = Math.max(
+        0,
+        Math.floor(
+            (camera.y - height / 2 / zoom) /
+            (SIZE * 1.5)
+        ) - 2
+    );
+
+    const r1 = Math.min(
+        CONFIG.height - 1,
+        Math.ceil(
+            (camera.y + height / 2 / zoom) /
+            (SIZE * 1.5)
+        ) + 2
+    );
+
+    for (let r = r0; r <= r1; r++) {
+        const firstColumn = -Math.floor(r / 2);
+
+        const lastColumn =
+            CONFIG.width - 1 - Math.floor(r / 2);
+
+        const q0 = Math.max(
+            firstColumn,
+            Math.floor(
+                (camera.x - width / 2 / zoom) /
+                (SIZE * SQRT3) - r / 2
+            ) - 2
+        );
+
+        const q1 = Math.min(
+            lastColumn,
+            Math.ceil(
+                (camera.x + width / 2 / zoom) /
+                (SIZE * SQRT3) - r / 2
+            ) + 2
+        );
+
+        for (let q = q0; q <= q1; q++) {
+            const tile = get(q, r);
+            const p = screen(tile);
+
+            visible.push({ tile, p });
+
+            if (tile.seen) {
+                ctx.drawImage(
+                    sprite(tile.type),
+                    p.x - 32 * zoom,
+                    p.y - 32 * zoom,
+                    64 * zoom,
+                    64 * zoom
+                );
+            } else {
+                hexPath(ctx, p.x, p.y, size);
+
+                ctx.fillStyle = "#14232b";
+                ctx.fill();
+
+                if (showGrid) {
+                    ctx.strokeStyle = "#263a4255";
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    for (const { tile, p } of visible) {
+        if (!tile.seen) continue;
+
+        ctx.save();
+
+        hexPath(
+            ctx,
+            p.x,
+            p.y,
+            size + 0.2
+        );
+
+        ctx.clip();
+
+        drawOverlay(tile, p, "river");
+        drawOverlay(tile, p, "road");
+
+        if (tile.road.size && tile.river.size) {
+            ctx.fillStyle = "#e5d0a3";
+            ctx.strokeStyle = "#665a43";
+            ctx.lineWidth = zoom;
+
+            ctx.fillRect(
+                p.x - 6 * zoom,
+                p.y - 4 * zoom,
+                12 * zoom,
+                8 * zoom
+            );
+
+            ctx.strokeRect(
+                p.x - 6 * zoom,
+                p.y - 4 * zoom,
+                12 * zoom,
+                8 * zoom
+            );
+        }
+
+        if (!tile.visible) {
+            ctx.fillStyle = "#08182299";
+
+            ctx.fillRect(
+                p.x - size,
+                p.y - size,
+                size * 2,
+                size * 2
+            );
+        }
+
+        ctx.restore();
+    }
+
+    drawMovePreview();
+    drawArmyLayers(size);
+
+    if (hover && hover.seen) {
+        const p = screen(hover);
+
+        hexPath(ctx, p.x, p.y, size - 1);
+
+        ctx.strokeStyle = "#f7e2a8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    document.querySelector("#perf").textContent =
+        `${CONFIG.width} × ${CONFIG.height} HEXES · ` +
+        `${visible.length} drawn · ` +
+        `${tileCache.size} cached tiles`;
+}
+
+/* =========================================================
+   RESIZE AND POINTER INPUT
+========================================================= */
+
+function resize() {
+    const box = canvas.getBoundingClientRect();
+
+    width = box.width;
+    height = box.height;
+
+    dpr = Math.min(devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    dirty = true;
+}
+
+canvas.addEventListener("pointerdown", event => {
+    if (!tiles.length) return;
+    canvas.setPointerCapture(event.pointerId);
+
+    drag = {
+        x: event.clientX,
+        y: event.clientY,
+        cx: camera.x,
+        cy: camera.y,
+        moved: false
+    };
+});
+
+canvas.addEventListener("pointermove", event => {
+    if (!tiles.length) return;
+    const bounds = canvas.getBoundingClientRect();
+
+    if (drag) {
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+
+        if (Math.hypot(dx, dy) > 5) {
+            drag.moved = true;
+        }
+
+        if (drag.moved) {
+            camera.x = drag.cx - dx / zoom;
+            camera.y = drag.cy - dy / zoom;
+            dirty = true;
+        }
+    }
+
+    const tile = fromScreen(
+        event.clientX - bounds.left,
+        event.clientY - bounds.top
+    );
+
+    if (tile !== hover) {
+        hover = tile;
+        dirty = true;
+        updateMapPreview(tile);
+
+        document.querySelector("#inspect").textContent =
+            describeTile(tile);
+    }
+});
+
+canvas.addEventListener("pointerup", event => {
+    if (drag && !drag.moved) {
+        const bounds = canvas.getBoundingClientRect();
+
+        const tile = fromScreen(
+            event.clientX - bounds.left,
+            event.clientY - bounds.top
+        );
+
+        if (tile) {
+            const position = armyPosition(tile);
+            if (patrolPicking) {
+                issueCommand("setOrder", { unitId: selectedUnitID, mode: "patrol", ...position });
+                drag = null;
+                return;
+            }
+            const target = attackable.find(unit => unit.x === position.x && unit.y === position.y);
+            const stack = unitsAt(tile);
+
+            if (target) {
+                attackTarget(target);
+                drag = null;
+                return;
+            }
+
+            if (stack.length && !moveMode) {
+                const current = stack.findIndex(
+                    group => group.id === selectedUnitID
+                );
+
+                selectUnit(
+                    stack[(current + 1) % stack.length].id
+                );
+
+                notice(
+                    `${UnitDefinitions.displayName(selectedUnit())} ` +
+                    "selected. Click a marked hex to move or attack; " +
+                    "click this stack again to cycle."
+                );
+            } else {
+                moveSelectedTo(tile);
+            }
+        }
+    }
+
+    drag = null;
+});
+
+canvas.addEventListener("pointercancel", () => {
+    drag = null;
+});
+
+canvas.addEventListener("pointerleave", () => {
+    hover = null;
+    updateMapPreview(null);
+    dirty = true;
+});
+
+canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+
+    const bounds = canvas.getBoundingClientRect();
+
+    const x =
+        event.clientX - bounds.left - width / 2;
+
+    const y =
+        event.clientY - bounds.top - height / 2;
+
+    const oldZoom = zoom;
+
+    zoom = Math.max(
+        CONFIG.minZoom,
+        Math.min(
+            CONFIG.maxZoom,
+            zoom * Math.exp(-event.deltaY * 0.001)
+        )
+    );
+
+    camera.x += x / oldZoom - x / zoom;
+    camera.y += y / oldZoom - y / zoom;
+
+    dirty = true;
+
+}, { passive: false });
+
+/* =========================================================
+   KEYBOARD AND BUTTON INPUT
+========================================================= */
+
+window.addEventListener("keydown", event => {
+    if (
+        /INPUT|SELECT|TEXTAREA/.test(
+            event.target.tagName
+        )
+    ) {
+        return;
+    }
+
+    const keys = {
+        d: 0,
+        w: 1,
+        q: 2,
+        a: 3,
+        z: 4,
+        x: 5,
+        ArrowRight: 0,
+        ArrowLeft: 3
+    };
+
+    if (event.key in keys) {
+        event.preventDefault();
+        move(keys[event.key]);
+    }
+
+    if (event.key === "Escape") {
+        patrolPicking = false;
+        moveMode = false;
+        updateArmyUI();
+
+        document.body.classList.remove("army-open");
+    }
+
+    if (event.code === "Space") {
+        event.preventDefault();
+        centerUnit();
+    }
+});
+
+document.querySelectorAll("[data-dir]").forEach(button => {
+    button.onclick = () =>
+        move(Number(button.dataset.dir));
+});
+
+document.querySelector("#center").onclick = centerUnit;
+document.querySelector("#padcenter").onclick = centerUnit;
+document.querySelector("#generate").onclick = generate;
+
+document.querySelector("#seed").addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") generate();
+    }
+);
+
+document.querySelector("#radius").onchange = event => {
+    radius = Number(event.target.value);
+    reveal();
+};
+
+document.querySelector("#grid").onclick = event => {
+    showGrid = !showGrid;
+
+    event.target.textContent =
+        "Grid " + (showGrid ? "on" : "off");
+
+    event.target.setAttribute(
+        "aria-pressed",
+        showGrid
+    );
+
+    dirty = true;
+};
+
+document.querySelector("#roster").addEventListener(
+    "click",
+    event => {
+        const button = event.target.closest("[data-unit]");
+
+        if (button) {
+            selectUnit(
+                Number(button.dataset.unit),
+                true
+            );
+        }
+    }
+);
+
+document.querySelector("#ownedSites").addEventListener(
+    "click",
+    event => {
+        const button = event.target.closest("[data-site]");
+
+        if (!button) return;
+
+        const tile = tiles[
+            Number(button.dataset.site)
+        ];
+
+        camera = center(tile.q, tile.r);
+
+        document.querySelector("#inspect").textContent =
+            describeTile(tile);
+
+        dirty = true;
+    }
+);
+
+const handoffDialog = document.querySelector("#handoffDialog");
+
+document.querySelector("#endTurn").onclick = () => {
+    const previous = activeForceID;
+    const result = issueCommand("endTurn");
+    if (!result.ok || result.winnerForceId || previous === activeForceID) return;
+
+    // Return to the incoming force’s own view before exposing the board.
+    forceView = "active";
+    document.querySelector("#forceView").value = forceView;
+    reveal();
+    document.querySelector("#handoffTitle").textContent = "Pass to " + currentForce().label;
+    document.body.classList.add("handoff-pending");
+    handoffDialog.showModal();
+};
+handoffDialog.addEventListener("cancel", event => event.preventDefault());
+document.querySelector("#beginTurn").onclick = () => {
+    handoffDialog.close();
+    document.body.classList.remove("handoff-pending");
+};
+document.querySelector("#evacuate").onclick = () => issueCommand("evacuate", { unitId: selectedUnitID });
+
+document.querySelector("#moveMode").onclick = () => {
+    moveMode = !moveMode;
+
+    updateArmyUI();
+
+    notice(
+        moveMode
+            ? (
+                "Click a highlighted destination, including " +
+                "one occupied by friendly units."
+            )
+            : (
+                "Click a piece to select it. Click an empty " +
+                "highlighted hex to move."
+            )
+    );
+};
+
+document.querySelector("#standingOrder").addEventListener("change", event => {
+    const mode = event.target.value;
+    patrolPicking = mode === "patrol";
+    if (!patrolPicking) issueCommand("setOrder", { unitId: selectedUnitID, mode });
+    updateStandingOrderUI(selectedUnit());
+});
+document.querySelector("#patrolWaypoint").onclick = togglePatrolWaypoint;
+
+document.querySelector("#resupply").onclick = () => issueCommand("resupply", { unitId: selectedUnitID });
+document.querySelector("#entrench").onclick = () => issueCommand("entrench", { unitId: selectedUnitID });
+
+document.querySelector("#armyToggle").onclick = () => {
+    document.body.classList.toggle("army-open");
+};
+
+document.querySelector("#nation").onchange = generate;
+
+/* =========================================================
+   SCENARIO INFORMATION AND CONTEXT POPUPS
+========================================================= */
+
+const contextDialog = document.querySelector("#contextDialog");
+const contextTitle = document.querySelector("#contextTitle");
+const contextText = document.querySelector("#contextText");
+
+const EVENT_LABELS = {
+    initialSetup: "Opening deployment",
+    reinforcements: "Reinforcements",
+    unitArrival: "Unit arrival",
+    supplies: "Supply delivery",
+    withdrawal: "Withdrawal",
+    industryChange: "Industry change",
+    airfieldChange: "Airfield change",
+    depotChange: "Depot change",
+    message: "Message"
+};
+
+function hasContext(value) {
+    return typeof value === "string" && value.trim().length > 0;
+}
+
+function openContext(title, content) {
+    if (!hasContext(content)) return;
+
+    contextTitle.textContent = title;
+    contextText.textContent = content;
+
+    if (!contextDialog.open) {
+        contextDialog.showModal();
+    }
+}
+
+function selectedLocation() {
+    const group = selectedUnit();
+
+    if (!group) return null;
+
+    const hex = unitHex(group);
+    const tile = get(hex.q, hex.r);
+
+    return tile ? siteAt(tile) ?? null : null;
+}
+
+function updateScenarioInformation() {
+    const header = scenarioTimeline.header ?? {};
+
+    const title = hasContext(header.title)
+        ? header.title
+        : "Untitled scenario";
+
+    document.querySelector("#scenarioTitle").textContent = title;
+
+    document.querySelector("#scenarioBoard").textContent =
+        hasContext(header.boardName)
+            ? "Board: " + header.boardName
+            : "Board: Unnamed";
+
+    document.title = title + " — Hex Frontier";
+
+    document.querySelector("#scenarioContext").hidden = !activeScenario;
+
+    const site = selectedLocation();
+    const siteButton = document.querySelector("#siteContext");
+
+    siteButton.hidden = !hasContext(site?.historicalContext);
+
+    siteButton.setAttribute(
+        "aria-label",
+        site
+            ? "Read background for " + site.name
+            : "Read location background"
+    );
+
+    const latest = [...scenarioTimeline.log].reverse().find(record => record.status === "completed");
+    const event = latest && scenarioTimeline.events.find(item => item.id === latest.eventID);
+    const eventLine = document.querySelector("#latestEvent");
+    eventLine.hidden = !event;
+    if (event) eventLine.textContent = `Latest event · ${event.title || EVENT_LABELS[event.type] || event.type}`;
+}
+
+function renderScenarioTimeline(container, events, { progress, scenario, inline = false } = {}) {
+    const fragment = document.createDocumentFragment();
+    const sorted = [...events].sort((a, b) =>
+        a.turn - b.turn || Number(a.phase === "endTurn") - Number(b.phase === "endTurn")
+    );
+
+    if (!sorted.length) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "No timeline events.";
+        fragment.append(empty);
+    }
+
+    for (const event of sorted) {
+        const entry = document.createElement("div");
+        entry.className = "timeline-entry";
+        const heading = document.createElement("div");
+        heading.className = "timeline-entry-heading";
+        const label = document.createElement("strong");
+        const title = event.title || EVENT_LABELS[event.type] || event.type;
+        label.textContent = `Turn ${event.turn} · ${title}`;
+        heading.append(label);
+
+        const background = hasContext(event.historicalContext) ? event.historicalContext : "";
+        if (background && !inline) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "context-button";
+            button.textContent = "?";
+            button.setAttribute("aria-label", "Read background for " + label.textContent);
+            button.addEventListener("click", () => openContext(label.textContent, background));
+            heading.append(button);
+        }
+
+        const details = document.createElement("div");
+        details.className = "muted";
+        const parts = [event.phase === "endTurn" ? "End of turn" : "Start of turn"];
+        if (inline && scenario?.startDate) parts.unshift(formatScenarioDate(scenario, event.turn));
+
+        if (event.nation) {
+            const force = scenario?.armies?.find(army => army.nation === event.nation);
+            parts.push(force?.label || (event.nation === "AMERICAN" ? "American" : event.nation === "SOVIET" ? "Soviet" : event.nation === "BRITISH" ? "British" : event.nation === "JAPANESE" ? "Japanese" : "German"));
+        }
+        if (event.location?.siteName) {
+            parts.push(event.location.siteName);
+        } else if (event.location) {
+            parts.push(`Hex ${event.location.x}, ${event.location.y}`);
+        }
+
+        const state = progress?.[event.id];
+        if (state?.status === "delayed") {
+            parts.push(`Delayed to turn ${state.nextTurn}`);
+        } else if (state?.status === "completed" && state.actualTurn !== event.turn) {
+            parts.push(`Completed on turn ${state.actualTurn}`);
+        } else {
+            const status = state?.status ?? (progress ? "pending" : "scheduled");
+            parts.push(status[0].toUpperCase() + status.slice(1));
+        }
+
+        details.textContent = parts.join(" · ");
+        entry.append(heading, details);
+
+        if (inline) {
+            if (hasContext(event.message) && event.message !== title) {
+                const message = document.createElement("p");
+                message.textContent = event.message;
+                entry.append(message);
+            }
+            if (background) {
+                const context = document.createElement("details");
+                const summary = document.createElement("summary");
+                summary.textContent = "Historical context";
+                const text = document.createElement("p");
+                text.textContent = background;
+                context.append(summary, text);
+                entry.append(context);
+            }
+        }
+        fragment.append(entry);
+    }
+
+    container.replaceChildren(fragment);
+}
+
+function openScenarioBriefing(scenario, useScenarioMap, liveTimeline) {
+    const briefing = ScenarioBriefing.describe(scenario, useScenarioMap);
+    contextTitle.textContent = "Briefing — " + scenario.header.title;
+    contextText.replaceChildren();
+
+    const appendText = (tag, content) => {
+        const element = document.createElement(tag);
+        element.textContent = content;
+        contextText.append(element);
+    };
+
+    if (briefing.history) appendText("p", briefing.history);
+    for (const side of briefing.sides) {
+        appendText("h3", side.label + " side");
+        appendText("p", "Win. " + side.win);
+        appendText("p", "Lose. " + side.lose);
+    }
+    if (briefing.timing) appendText("p", briefing.timing);
+
+    appendText("h3", "Scenario timeline");
+    const timeline = document.createElement("div");
+    timeline.className = "briefing-timeline";
+    renderScenarioTimeline(timeline, liveTimeline?.events ?? scenario.timeline, {
+        progress: liveTimeline?.progress, scenario: useScenarioMap ? scenario : null, inline: true
+    });
+    contextText.append(timeline);
+    if (useScenarioMap && scenario.header.preamble && hasContext(scenario.header.summary)) {
+        const details = document.createElement("details");
+        const label = document.createElement("summary");
+        label.textContent = "Scenario notes and source";
+        const notes = document.createElement("p");
+        notes.textContent = scenario.header.summary;
+        details.append(label, notes);
+        contextText.append(details);
+    }
+
+    if (!contextDialog.open) contextDialog.showModal();
+}
+
+document.querySelector("#scenarioContext").addEventListener("click", () => {
+    if (activeScenario) openScenarioBriefing(activeScenario, activeUsesScenarioMap, scenarioTimeline);
+});
+
+document.querySelector("#previewBriefing").addEventListener("click", () => {
+    const selected = scenarioChoices[Number(scenarioMenu.value)];
+    if (selected) openScenarioBriefing(
+        selected.create(), document.querySelector("#mapSource").value === "scenario"
+    );
+});
+
+document.querySelector("#siteContext").addEventListener(
+    "click",
+    () => {
+        const site = selectedLocation();
+
+        if (!site) return;
+
+        openContext(
+            "Location background: " + site.name,
+            site.historicalContext
+        );
+    }
+);
+
+document.querySelector("#closeContext").addEventListener(
+    "click",
+    () => contextDialog.close()
+);
+
+window.addEventListener(
+    "keydown",
+    event => {
+        if (contextDialog.open || handoffDialog.open) {
+            event.stopImmediatePropagation();
+        }
+    },
+    { capture: true }
+);
+
+function updateMapSourceControls() {
+    const useScenario =
+        document.querySelector("#mapSource").value === "scenario";
+
+    document.querySelector("#seed").disabled = useScenario;
+}
+
+document.querySelector("#mapSource").addEventListener(
+    "change",
+    updateMapSourceControls
+);
+
+updateMapSourceControls();
+
+/* =========================================================
+   FIXED SCENARIO SETUP
+========================================================= */
+
+function setupFixedScenario() {
+    const scenario = activeScenario;
+    const nation = scenario.playerNation;
+
+    document.querySelector("#nation").value = nation;
+
+	const playerForce = scenario.armies?.find(
+		force => force.useExistingArmy
+	);
+	
+	playerArmy = new Army(
+		nation,
+		playerForce?.name || "Scenario forces"
+	);
+
+    selectedUnitID = null;
+    turn = 1;
+    moves = 0;
+    moveMode = false;
+
+    scenarioTimeline = createScenarioTimeline(nation);
+
+    sites = scenario.fixedSites.map(definition => {
+        const axial = offsetToAxial(definition.x, definition.y);
+        const tile = get(axial.q, axial.r);
+
+        if (!tile || tile.type !== "city") {
+            throw new Error(
+                "Missing scenario town: " + definition.name
+            );
+        }
+
+		return {
+			q: tile.q,
+			r: tile.r,
+		
+			name: definition.name,
+			kind: ARMY_SITE.CITY,
+            evacuationCapacity: definition.evacuationCapacity,
+			owner: definition.owner ?? null,
+			historicalContext: definition.historicalContext ?? "",
+		
+			population: definition.population ?? 0,
+			industry: definition.industry ?? 1,
+			hasAirfield: definition.hasAirfield ?? false,
+		
+			hasMunitions:
+				definition.hasMunitions ??
+				Boolean(definition.owner),
+		
+			supply: {
+				fuel: definition.fuel ?? 100,
+				ammo: definition.ammo ?? 80
+			}
+		};
+    });
+
+    sites
+        .filter(site => site.owner === nation)
+        .forEach(recordOwnership);
+
+    const initial = scenarioTimeline.events.find(event =>
+        event.type === "initialSetup" &&
+        event.nation === nation
+    );
+
+    if (!initial) {
+        throw new Error("Missing fixed initial deployment.");
+    }
+
+    validateAndDeployUnits(playerArmy, initial.deployments, "initial deployment");
+
+    ScenarioTimeline.record(
+        scenarioTimeline,
+        initial.id,
+        "completed",
+        turn,
+        initial.message
+    );
+
+    selectedUnitID = playerArmy.units[0]?.id ?? null;
+
+    for (const tile of tiles) {
+        tile.seen = true;
+    }
+
+    recordHistoricalMessages();
+}
+
+/* =========================================================
+   HISTORICAL MESSAGE PROGRESS
+========================================================= */
+
+function recordHistoricalMessages() {
+    for (const event of ScenarioTimeline.due(
+        scenarioTimeline,
+        turn,
+        "startTurn"
+    )) {
+        if (event.type !== "message") continue;
+
+        ScenarioTimeline.record(
+            scenarioTimeline,
+            event.id,
+            "completed",
+            turn,
+            event.message
+        );
+    }
+}
+
+function scenarioDateLabel() {
+    return activeUsesScenarioMap && activeScenario?.startDate ? formatScenarioDate(activeScenario, turn) : "";
+}
+
+function formatScenarioDate(scenario, round) {
+    const date = new Date(scenario.startDate + "T" + (scenario.startTime ?? "00:00") + ":00Z");
+    date.setUTCHours(date.getUTCHours() + (round - 1) * (scenario.hoursPerTurn ?? 24));
+
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        ...(scenario.hoursPerTurn ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : {}),
+        timeZone: "UTC"
+    });
+}
+
+/* =========================================================
+   SCENARIO ARMIES AND VIEWS
+========================================================= */
+
+function initializeOpposingArmies() {
+    scenarioArmies = new Map();
+    forceExploration = new Map();
+    forceTurnOrder = [];
+
+    const fixedScenario =
+        document.querySelector("#mapSource").value === "scenario";
+
+    const definitions =
+        fixedScenario && activeScenario.armies?.length
+            ? activeScenario.armies
+            : [{
+                id: playerArmy.nation,
+                nation: playerArmy.nation,
+                label: playerArmy.nation,
+                name: "Player army",
+                color: "#b6c183",
+                useExistingArmy: true
+            }];
+
+    let existingAssigned = false;
+
+    for (const definition of definitions) {
+        if (
+            !definition.id ||
+            definition.id === "all" ||
+            scenarioArmies.has(definition.id)
+        ) {
+            throw new Error("Invalid or duplicate scenario force ID.");
+        }
+
+        let army;
+
+        if (definition.useExistingArmy) {
+            if (existingAssigned) {
+                throw new Error(
+                    "Only one force can use the existing army."
+                );
+            }
+
+            if (definition.nation !== playerArmy.nation) {
+                throw new Error(
+                    "Existing army does not match its force definition."
+                );
+            }
+
+            existingAssigned = true;
+            army = playerArmy;
+            activeForceID = definition.id;
+
+        } else {
+            army = new Army(
+                definition.nation,
+                definition.name || definition.label
+            );
+
+            validateAndDeployUnits(army, definition.deployments ?? [], "opposing deployment");
+        }
+
+        scenarioArmies.set(definition.id, {
+            ...definition,
+            army
+        });
+
+        forceExploration.set(definition.id, new Set());
+    }
+
+    if (!existingAssigned) {
+        throw new Error(
+            "One scenario force must use the existing army."
+        );
+    }
+
+    const occupied = new Map();
+
+    for (const [forceID, force] of scenarioArmies) {
+        for (const unit of force.army.units) {
+            const key = unit.x + "," + unit.y;
+            const occupant = occupied.get(key);
+
+            if (occupant && occupant !== forceID) {
+                throw new Error(
+                    "Opposing forces share starting hex " + key
+                );
+            }
+
+            occupied.set(key, forceID);
+        }
+    }
+
+    if (fixedScenario && scenarioArmies.has(activeScenario.firstForceId)) {
+        activeForceID = activeScenario.firstForceId;
+        playerArmy = currentForce().army;
+        selectedUnitID = playerArmy.units[0]?.id ?? null;
+    }
+
+    forceTurnOrder = [
+        activeForceID,
+        ...[...scenarioArmies.keys()].filter(id => id !== activeForceID)
+    ];
+
+    const select = document.querySelector("#forceView");
+    const active = document.createElement("option");
+    active.value = "active";
+    active.textContent = "Active side";
+
+    const all = document.createElement("option");
+    all.value = "all";
+    all.textContent = "Show all";
+    select.replaceChildren(active, all);
+
+    forceView = "active";
+    select.value = forceView;
+}
+
+function currentForce() {
+    return scenarioArmies.get(activeForceID) ?? null;
+}
+
+function enemyAt(tile) {
+    if (!tile) return false;
+
+    const position = armyPosition(tile);
+
+    for (const [forceID, force] of scenarioArmies) {
+        if (forceID === activeForceID) continue;
+
+        if (
+            force.army.getUnitsAt(position.x, position.y)
+                .some(unit => unit.amount > 0 && !unit.airBase)
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function visibleUnitEntries() {
+    const entries = [];
+
+    for (const [forceID, force] of scenarioArmies) {
+        for (const unit of force.army.units) {
+            if (unit.amount <= 0 || unit.airBase) continue;
+
+            const hex = unitHex(unit);
+            const tile = get(hex.q, hex.r);
+
+            if (!tile) continue;
+
+            if (
+                forceView === "all" ||
+                forceID === activeForceID ||
+                tile.visible
+            ) {
+                entries.push({
+                    forceID,
+                    force,
+                    unit
+                });
+            }
+        }
+    }
+
+    return entries;
+}
+
+function visibleUnitsAt(tile) {
+    if (!tile) return [];
+
+    const position = armyPosition(tile);
+
+    return visibleUnitEntries().filter(entry =>
+        entry.unit.x === position.x &&
+        entry.unit.y === position.y
+    );
+}
+
+function chooseForceView(value) {
+    forceView = value;
+    moveMode = false;
+    hover = null;
+
+    document.querySelector("#inspect").textContent =
+        "Hover over a charted hex to inspect it.";
+
+    reveal();
+
+    notice(
+        forceView === "all"
+            ? "Showing all forces. Controlling " +
+              (currentForce()?.label ?? activeForceID) + "."
+            : "Viewing " +
+              (currentForce()?.label ?? activeForceID) + "."
+    );
+}
+
+document.querySelector("#forceView").addEventListener(
+    "change",
+    event => chooseForceView(event.target.value)
+);
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+HexFrontier.subscribe(result => {
+    moveMode = false;
+    patrolPicking = false;
+    if (result.type === "endTurn" || !selectedUnit()) {
+        selectedUnitID = playerArmy.units[0]?.id ?? null;
+    }
+    hover = null;
+    document.querySelector("#inspect").textContent = "Hover over a charted hex to inspect it.";
+    refreshGameUI();
+    if (result.type === "endTurn" || (result.type === "move" && result.unitId === selectedUnitID)) {
+        centerUnit();
+    }
+    notice(result.message);
+});
+
+document.querySelector("#legend").innerHTML =
+    Object.values(TERRAIN).map(terrain =>
+        `<span class="swatch" ` +
+        `style="background:${terrain.color}"></span>` +
+        `<span>${terrain.name}</span>`
+    ).join("") +
+    '<span style="color:#65acb8">━</span><span>River</span>' +
+    '<span style="color:#d7be86">━</span><span>Road / bridge</span>';
+
+new ResizeObserver(resize).observe(canvas);
+
+loadScenarioMenu();
+resize();
+
+function frame() {
+    if (dirty) {
+        draw();
+        dirty = false;
+    }
+
+    requestAnimationFrame(frame);
+}
+
+frame();
+</script>
+</body>
+</html>
